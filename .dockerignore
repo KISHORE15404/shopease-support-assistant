@@ -1,0 +1,14 @@
+**
+!Dockerfile
+!.dockerignore
+!requirements.txt
+!app/
+!app/**
+!static/
+!static/**
+!kb/
+!kb/**
+!utils/
+!utils/**
+**/__pycache__/
+**/*.py[cod]

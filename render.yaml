@@ -1,0 +1,32 @@
+services:
+  - type: web
+    name: shopease-support
+    runtime: docker
+    plan: standard
+    numInstances: 1
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    disk:
+      name: shopease-data
+      mountPath: /app/data
+      sizeGB: 5
+    envVars:
+      - key: HOST
+        value: 0.0.0.0
+      - key: PORT
+        value: "10000"
+      - key: LLM_PROVIDER
+        value: openai_compatible
+      - key: OPENAI_BASE_URL
+        value: https://api.openai.com/v1
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: OPENAI_MODEL
+        sync: false
+      - key: ADMIN_KEY
+        generateValue: true
+      - key: RATE_LIMIT_PER_MINUTE
+        value: "20"
+      - key: BUG_FLAGS
+        value: ""

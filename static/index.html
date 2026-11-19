@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>ShopEase Support Assistant</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/static/styles.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#chat-input" data-testid="skip-link">Skip to message input</a>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">S</span>
+        <div>
+          <p class="eyebrow">SHOPEASE HELP CENTER</p>
+          <h1>Support Assistant</h1>
+        </div>
+      </div>
+      <button type="button" class="button secondary" id="new-chat-btn" data-testid="new-chat-btn">New chat</button>
+    </header>
+
+    <main id="main-content">
+      <section class="intro" aria-labelledby="intro-title">
+        <span class="status-dot" aria-hidden="true"></span>
+        <div>
+          <h2 id="intro-title">A little help, whenever you need it.</h2>
+          <p>Ask about returns, delivery, payments, and other ShopEase policies.</p>
+        </div>
+      </section>
+
+      <div class="notice" id="storage-notice" role="status" data-testid="storage-notice" hidden></div>
+      <div class="error-banner" id="error-banner" role="alert" data-testid="error-banner" hidden>
+        <span id="error-message" data-testid="error-message"></span>
+        <div class="error-actions">
+          <button type="button" id="retry-btn" class="button secondary" data-testid="retry-btn" hidden>Retry history</button>
+          <button type="button" id="dismiss-error-btn" class="button text-button" data-testid="dismiss-error-btn">Dismiss</button>
+        </div>
+      </div>
+
+      <section class="conversation" aria-label="Support conversation">
+        <div id="empty-state" class="empty-state" data-testid="empty-state">
+          <div class="chat-symbol" aria-hidden="true">?</div>
+          <h2>How can we help?</h2>
+          <p>Try “What is the return window?” or “When is support available?”</p>
+          <p class="small">Policy guidance only. We cannot access live orders or accounts.</p>
+        </div>
+        <div id="message-list" class="message-list" role="log" aria-label="Messages"
+             aria-live="polite" aria-relevant="additions" aria-atomic="false" data-testid="message-list"></div>
+        <div id="loading-indicator" class="loading-indicator" role="status" data-testid="loading-indicator" hidden>
+          <span class="loading-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span id="loading-text" data-testid="loading-text">Finding the right policy…</span>
+        </div>
+        <p id="chat-status" class="sr-only" role="status" data-testid="chat-status"></p>
+      </section>
+
+      <form id="chat-form" class="composer" data-testid="chat-form">
+        <label for="chat-input">Your message</label>
+        <textarea id="chat-input" name="message" rows="3" maxlength="1000"
+                  placeholder="Ask a ShopEase policy question…"
+                  aria-describedby="input-help char-counter" data-testid="chat-input"></textarea>
+        <div class="composer-footer">
+          <div>
+            <p id="input-help" class="small">Enter to send · Shift+Enter for a new line</p>
+            <span id="char-counter" class="char-counter" data-testid="char-counter">0 / 1000</span>
+          </div>
+          <button type="submit" class="button primary" id="send-btn" data-testid="send-btn" disabled>Send message <span aria-hidden="true">↗</span></button>
+        </div>
+      </form>
+    </main>
+
+    <footer class="app-footer">
+      <span>Fictional store · Please do not share personal or payment details.</span>
+      <a href="/docs" data-testid="api-docs-link">API docs</a>
+    </footer>
+  </div>
+  <noscript>This chat requires JavaScript. You can use the API documentation at /docs instead.</noscript>
+</body>
+</html>

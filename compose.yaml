@@ -1,0 +1,47 @@
+name: shopease-support
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: shopease-support:local
+    init: true
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      HOST: "0.0.0.0"
+      PORT: "8000"
+      KB_DIR: "/app/kb"
+      CHROMA_DIR: "/app/data/chroma"
+      EMBEDDING_CACHE_DIR: "/app/data/models"
+      DATABASE_PATH: "/app/data/shopease.db"
+      LLM_PROVIDER: "${LLM_PROVIDER:-mock}"
+      OLLAMA_BASE_URL: "http://ollama:11434"
+      OLLAMA_MODEL: "${OLLAMA_MODEL:-llama3.2}"
+      OPENAI_BASE_URL: "${OPENAI_BASE_URL:-https://api.openai.com/v1}"
+      OPENAI_MODEL: "${OPENAI_MODEL:-}"
+      OPENAI_API_KEY: "${OPENAI_API_KEY:-}"
+      ADMIN_KEY: "${ADMIN_KEY:-}"
+      RATE_LIMIT_PER_MINUTE: "${RATE_LIMIT_PER_MINUTE:-20}"
+      BUG_FLAGS: ""
+    volumes:
+      - app-data:/app/data
+    stop_grace_period: 30s
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+  ollama:
+    image: ollama/ollama:0.6.8
+    profiles:
+      - ollama
+    volumes:
+      - ollama-data:/root/.ollama
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  app-data:
+  ollama-data:
