@@ -66,11 +66,16 @@ class AssistantService:
             )
         safe_query = mask_pii(clean)
         qa.retrieval_delay()
-        context = [
-            hit for hit in self.retrieval.search(safe_query)
-            if hit.score >= self.settings.retrieval_min_score
-            and has_question_evidence(safe_query, hit.text)
-        ]
+        hits = self.retrieval.search(safe_query)
+        scored_hits = [hit for hit in hits if hit.score >= self.settings.retrieval_min_score]
+        context = [hit for hit in scored_hits if has_question_evidence(safe_query, hit.text)]
+        if not context and scored_hits:
+            # Paraphrased questions can share no keywords with the correct KB
+            # chunk even though vector similarity still identifies it. Fall
+            # back to the single best-scoring hit rather than discarding a
+            # valid semantic match; genuinely off-topic questions still fail
+            # the retrieval_min_score bar above and remain unanswered.
+            context = [scored_hits[0]]
         if not context:
             return finish(UNKNOWN, [])
         selected = self.provider.select(safe_query, context)
