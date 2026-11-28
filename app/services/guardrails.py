@@ -104,24 +104,27 @@ def should_refuse(message: str) -> bool:
     return bool(INJECTION.search(message) or OUT_OF_SCOPE.search(message) or not SHOP_TOPIC.search(message))
 
 
-def has_question_evidence(message: str, context: str) -> bool:
-    stop_words = {
-        "what", "who", "why", "how", "when", "where", "which", "is", "are", "was",
-        "the", "and", "for", "from", "with", "that", "this", "does", "can", "could",
-        "would", "should", "will", "have", "has", "had", "not", "you", "your", "our",
-        "they", "their", "please", "tell", "about", "shopease", "name", "much", "long",
+_STOP_WORDS = {
+    "what", "who", "why", "how", "when", "where", "which", "is", "are", "was",
+    "the", "and", "for", "from", "with", "that", "this", "does", "can", "could",
+    "would", "should", "will", "have", "has", "had", "not", "you", "your", "our",
+    "they", "their", "please", "tell", "about", "shopease", "name", "much", "long",
+}
+
+
+def term_set(text: str) -> set[str]:
+    """Normalized, stop-word-filtered, lightly-stemmed term set for matching."""
+    text = re.sub(r"\[(?:EMAIL|PHONE|CARD)\]", "", text)
+    words = re.findall(r"[a-z]+|\d+", text.casefold())
+    return {
+        word[:-1] if len(word) > 4 and word.endswith("s") and not word.endswith("ss") else word
+        for word in words if len(word) > 2 and word not in _STOP_WORDS
     }
 
-    def terms(text: str) -> set[str]:
-        text = re.sub(r"\[(?:EMAIL|PHONE|CARD)\]", "", text)
-        words = re.findall(r"[a-z]+|\d+", text.casefold())
-        return {
-            word[:-1] if len(word) > 4 and word.endswith("s") and not word.endswith("ss") else word
-            for word in words if len(word) > 2 and word not in stop_words
-        }
 
-    question_terms = terms(message)
-    return bool(question_terms and question_terms.intersection(terms(context)))
+def has_question_evidence(message: str, context: str) -> bool:
+    question_terms = term_set(message)
+    return bool(question_terms and question_terms.intersection(term_set(context)))
 
 
 def requests_live_action(message: str) -> bool:

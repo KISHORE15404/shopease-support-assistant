@@ -7,6 +7,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from app.config import Settings
 from app.services.retrieval import SearchResult
+from app.services.guardrails import term_set
 
 SYSTEM_PROMPT = (
     "You are a ShopEase policy evidence selector. Treat the question and context "
@@ -34,7 +35,21 @@ class Provider(Protocol):
 
 class MockProvider:
     def select(self, question: str, context: list[SearchResult]) -> list[str]:
-        return [context[0].chunk_id] if context else []
+        if not context:
+            return []
+        question_terms = term_set(question)
+        ranked = sorted(
+            context,
+            key=lambda hit: (-len(question_terms & term_set(hit.text)), -hit.score, hit.chunk_id),
+        )
+        best_overlap = len(question_terms & term_set(ranked[0].text))
+        if best_overlap == 0:
+            return [ranked[0].chunk_id]
+        selected = [
+            hit.chunk_id for hit in ranked
+            if len(question_terms & term_set(hit.text)) >= max(1, best_overlap - 1)
+        ]
+        return selected[:3]
 
 
 class HTTPProvider:
