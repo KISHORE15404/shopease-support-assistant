@@ -24,7 +24,7 @@ services:
       OPENAI_API_KEY: "${OPENAI_API_KEY:-}"
       ADMIN_KEY: "${ADMIN_KEY:-}"
       RATE_LIMIT_PER_MINUTE: "${RATE_LIMIT_PER_MINUTE:-20}"
-      BUG_FLAGS: ""
+      BUG_FLAGS: "${BUG_FLAGS:-}"
     volumes:
       - app-data:/app/data
     stop_grace_period: 30s
